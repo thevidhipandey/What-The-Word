@@ -49,3 +49,6 @@ Finished? Start a **New Game** and go again.
 - Vite
 - CSS
 
+## Author
+
+**Vidhi Pandey**
