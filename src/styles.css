@@ -401,6 +401,93 @@
 .footnote { margin: 8px 0 0; color: var(--muted-foreground); font-size: 0.69rem; font-weight: 800; }
 .footnote b { color: var(--primary); }
 
+.help-trigger {
+  position: absolute;
+  top: 2px;
+  left: 8px;
+  display: grid;
+  width: 34px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--game-card);
+  box-shadow: 0 2px 0 var(--game-shadow);
+  color: var(--primary);
+  font-family: "Baloo 2", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.help-trigger:hover { transform: translateY(-2px) rotate(-8deg); box-shadow: 0 4px 0 var(--game-shadow); }
+.help-trigger:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--game-shadow); }
+.help-trigger:focus-visible,.how-to-play-close:focus-visible,.how-to-play-cta:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+
+.how-to-play-dialog {
+  width: min(440px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(88svh, 620px);
+  overflow-y: auto;
+  margin: auto;
+  padding: clamp(18px, 5vw, 28px);
+  border: 2px solid var(--foreground);
+  border-radius: 6px;
+  background-color: var(--game-card);
+  background-image: radial-gradient(var(--game-shadow) 0.7px, transparent 0.7px);
+  background-size: 12px 12px;
+  box-shadow: 7px 7px 0 var(--game-shadow);
+  color: var(--foreground);
+  font-family: "Nunito", sans-serif;
+}
+.how-to-play-dialog::backdrop { background: color-mix(in oklch, var(--foreground) 48%, transparent); backdrop-filter: blur(2px); }
+.how-to-play-dialog[open] { animation: guide-pop 180ms ease-out both; }
+@keyframes guide-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.how-to-play-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted-foreground); font-size: 0.65rem; font-weight: 900; }
+.how-to-play-close {
+  display: grid;
+  width: 32px;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--game-card);
+  color: var(--foreground);
+  font-family: "Nunito", sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.how-to-play-dialog h2 { margin: 2px 0 4px; color: var(--foreground); font-family: "Baloo 2", sans-serif; font-size: 2rem; font-weight: 800; line-height: 1.15; }
+.how-to-play-summary { margin: 0 0 14px; color: var(--muted-foreground); font-size: 0.9rem; font-weight: 700; line-height: 1.45; }
+.how-to-play-clues { margin: 0 0 16px; border-top: 1px dashed var(--border); }
+.how-to-play-clue { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--border); }
+.how-to-play-tile { width: 38px; font-size: 1.05rem; }
+.how-to-play-clue strong { display: block; font-size: 0.86rem; font-weight: 900; }
+.how-to-play-clue small { display: block; color: var(--muted-foreground); font-size: 0.77rem; font-weight: 700; line-height: 1.3; }
+.how-to-play-cta {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--primary);
+  border-radius: 4px;
+  background: var(--primary);
+  box-shadow: 0 3px 0 var(--game-shadow);
+  color: var(--primary-foreground);
+  font-family: "Nunito", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.how-to-play-cta:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--game-shadow); }
+.how-to-play-cta:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--game-shadow); }
+
 .confetti { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
 .confetti i {
   position: absolute;
@@ -437,6 +524,11 @@
   .key { font-size: 0.78rem; }
   .new-game { min-height: 34px; margin-top: 8px; }
   .footnote { margin-top: 6px; }
+  .help-trigger { top: 0; left: 2px; width: 31px; }
+  .how-to-play-dialog { padding: 17px; }
+  .how-to-play-dialog h2 { font-size: 1.8rem; }
+  .how-to-play-summary { font-size: 0.84rem; }
+  .how-to-play-clue { gap: 9px; }
 }
 
 @media (max-height: 560px) {
