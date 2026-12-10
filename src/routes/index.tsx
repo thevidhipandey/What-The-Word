@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { WORDLISTS, WORD_MEANINGS } from "@/lib/word-data";
 
@@ -96,6 +96,32 @@ function WhatTheWord() {
   const [owlMood, setOwlMood] = useState<OwlMood>("watching");
   const [celebrate, setCelebrate] = useState(false);
   const [owlComment, setOwlComment] = useState("Go on, then.");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    let hasSeenGuide = false;
+    try {
+      hasSeenGuide = window.localStorage.getItem("whattheword-how-to-play-seen") === "true";
+    } catch {
+      hasSeenGuide = false;
+    }
+    if (!hasSeenGuide) setHelpOpen(true);
+  }, []);
+
+  useEffect(() => {
+    const dialog = helpDialogRef.current;
+    if (helpOpen && dialog && !dialog.open) dialog.showModal();
+  }, [helpOpen]);
+
+  const dismissHelp = () => {
+    try {
+      window.localStorage.setItem("whattheword-how-to-play-seen", "true");
+    } catch {
+      // The guide still closes if browser storage is unavailable.
+    }
+    setHelpOpen(false);
+  };
 
   const keyboardStates = useMemo(() => {
     const states: Record<string, TileState> = {};
@@ -174,6 +200,7 @@ function WhatTheWord() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (helpOpen) return;
       if (event.metaKey || event.ctrlKey || event.altKey || event.target instanceof HTMLSelectElement) return;
       const key = event.key.toLowerCase();
       if (key === "enter") handleKey("enter");
@@ -182,7 +209,7 @@ function WhatTheWord() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleKey]);
+  }, [handleKey, helpOpen]);
 
   return (
     <main className={`game-shell ${celebrate ? "game-shell--celebrate" : ""}`}>
@@ -193,6 +220,7 @@ function WhatTheWord() {
           <h1>WhatThe<span>Word</span><b aria-hidden="true">?</b></h1>
           <p className="tagline">Words you know. An owl who knows better.</p>
         </div>
+        <button type="button" className="help-trigger" onClick={() => setHelpOpen(true)} aria-label="How to Play" title="How to Play">?</button>
         <div className={`owl-sticker owl-sticker--${owlMood}`} aria-live="polite" aria-label={owlMood === "smug" ? "Owl looks smug: you won" : owlMood === "offended" ? "Owl looks dramatically offended: game over" : "Owl is watching your guesses"}>
           <div className="owl-speech">{owlComment}</div>
           <svg className="owl-art" viewBox="0 0 140 154" role="img" aria-label="A judgmental little owl">
@@ -246,6 +274,44 @@ function WhatTheWord() {
 
       <button type="button" className="new-game" onClick={() => newGame()}><span aria-hidden="true">↻</span> New game</button>
       <p className="footnote">A little word. A lot of nerve. · made by <b>Vidhi</b></p>
+
+      {helpOpen && (
+        <dialog
+          ref={helpDialogRef}
+          className="how-to-play-dialog"
+          aria-labelledby="how-to-play-title"
+          aria-describedby="how-to-play-summary"
+          onCancel={(event) => {
+            event.preventDefault();
+            dismissHelp();
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) dismissHelp();
+          }}
+        >
+          <div className="how-to-play-topline">
+            <span>OWL'S QUICK GUIDE</span>
+            <button type="button" className="how-to-play-close" onClick={dismissHelp} aria-label="Close How to Play">×</button>
+          </div>
+          <h2 id="how-to-play-title">How to Play</h2>
+          <p id="how-to-play-summary" className="how-to-play-summary">Pick your word length (4, 5, or 6 letters) and difficulty, then guess the hidden word before you run out of attempts!</p>
+          <div className="how-to-play-clues" aria-label="Color clues">
+            <div className="how-to-play-clue">
+              <span className="tile tile--correct how-to-play-tile" aria-hidden="true">G</span>
+              <span><strong>Green tile</strong><small>Correct letter in the correct spot</small></span>
+            </div>
+            <div className="how-to-play-clue">
+              <span className="tile tile--present how-to-play-tile" aria-hidden="true">Y</span>
+              <span><strong>Yellow tile</strong><small>Correct letter, but in the wrong spot</small></span>
+            </div>
+            <div className="how-to-play-clue">
+              <span className="tile tile--absent how-to-play-tile" aria-hidden="true">R</span>
+              <span><strong>Red tile</strong><small>Letter isn't in the word</small></span>
+            </div>
+          </div>
+          <button type="button" className="how-to-play-cta" onClick={dismissHelp}>Got it, let's play!</button>
+        </dialog>
+      )}
     </main>
   );
 }
